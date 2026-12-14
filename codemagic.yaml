@@ -1,0 +1,25 @@
+workflows:
+  ios-unsigned-ipa:
+    name: Build iOS IPA (Unsigned for Sideload)
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Get Flutter packages
+        script: |
+          flutter pub get
+      - name: Install CocoaPods dependencies
+        script: |
+          cd ios && pod install && cd ..
+      - name: Build iOS app without code signing
+        script: |
+          flutter build ios --release --no-codesign
+      - name: Package .app into .ipa
+        script: |
+          mkdir -p build/ios/ipa/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          cd build/ios/ipa && zip -r ../../SwiftCart.ipa Payload
+    artifacts:
+      - build/SwiftCart.ipa
